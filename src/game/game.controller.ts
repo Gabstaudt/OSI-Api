@@ -145,4 +145,73 @@ export class GameController {
       sequence: body?.sequence,
     });
   }
+
+  @Get('cooper/rooms')
+  listCooperRooms() {
+    return this.gameService.listCooperRooms();
+  }
+
+  @Post('cooper/rooms')
+  createCooperRoom(@Body() body: { name: string; hostName: string }) {
+    return this.gameService.createCooperRoom(body?.name, body?.hostName);
+  }
+
+  @Post('cooper/rooms/:roomCode/join')
+  joinCooperRoom(
+    @Param('roomCode') roomCode: string,
+    @Body() body: { playerName: string },
+  ) {
+    return this.gameService.joinCooperRoom(roomCode, body?.playerName);
+  }
+
+  @Get('cooper/rooms/:roomCode')
+  getCooperRoom(@Param('roomCode') roomCode: string) {
+    return this.gameService.getCooperRoom(roomCode);
+  }
+
+  @Post('cooper/rooms/:roomCode/start')
+  startCooperRoom(
+    @Param('roomCode') roomCode: string,
+    @Body() body: { playerId: string },
+  ) {
+    return this.gameService.startCooperRoom(roomCode, body?.playerId);
+  }
+
+  @Get('cooper/rooms/:roomCode/view/:playerId')
+  getCooperPlayerView(
+    @Param('roomCode') roomCode: string,
+    @Param('playerId') playerId: string,
+  ) {
+    return this.gameService.getCooperPlayerView(roomCode, playerId);
+  }
+
+  @Post('cooper/rooms/:roomCode/action')
+  submitCooperAction(
+    @Param('roomCode') roomCode: string,
+    @Body()
+    body: {
+      playerId: string;
+      type: string;
+      routePath?: string;
+      gateway?: string;
+      ttl?: string;
+      dnsServer?: string;
+      sequence?: string[];
+      decodedText?: string;
+      cables?: string[];
+      cableType?: string;
+    },
+  ) {
+    return this.gameService.submitCooperAction(roomCode, body?.playerId, {
+      type: body?.type,
+      routePath: body?.routePath,
+      gateway: body?.gateway,
+      ttl: body?.ttl,
+      dnsServer: body?.dnsServer,
+      sequence: body?.sequence,
+      decodedText: body?.decodedText,
+      cables: body?.cables,
+      cableType: body?.cableType,
+    });
+  }
 }

@@ -77,3 +77,28 @@ export interface NocRoom {
   currentScenarioIndex: number;
   events: string[];
 }
+
+export type CooperRole = 'operator' | 'analyst';
+
+export interface CooperPlayer {
+  id: string;
+  name: string;
+  role: CooperRole;
+  points: number;
+  wrongActions: number;
+}
+
+export interface CooperRoom {
+  code: string;
+  name: string;
+  status: 'waiting' | 'running' | 'finished';
+  createdAt: number;
+  startedAt?: number;
+  currentMissionStartedAt?: number;
+  hostPlayerId: string;
+  playerOrder: string[];
+  players: Record<string, CooperPlayer>;
+  currentMissionIndex: number;
+  currentStepIndex: number;
+  events: string[];
+}
