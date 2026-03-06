@@ -48,3 +48,32 @@ export interface CompetitionRoom {
   hostPlayerId: string;
   players: Record<string, CompetitionPlayer>;
 }
+
+export type NocRoleKey =
+  | 'fisico'
+  | 'enlace'
+  | 'rede'
+  | 'transporte'
+  | 'sessao'
+  | 'apresentacao'
+  | 'aplicacao';
+
+export interface NocPlayer {
+  id: string;
+  name: string;
+  roles: NocRoleKey[];
+  points: number;
+  wrongActions: number;
+}
+
+export interface NocRoom {
+  code: string;
+  name: string;
+  status: 'waiting' | 'running' | 'finished';
+  createdAt: number;
+  hostPlayerId: string;
+  playerOrder: string[];
+  players: Record<string, NocPlayer>;
+  currentScenarioIndex: number;
+  events: string[];
+}

@@ -90,4 +90,59 @@ export class GameController {
       body.answer,
     );
   }
+
+  @Get('noc/rooms')
+  listNocRooms() {
+    return this.gameService.listNocRooms();
+  }
+
+  @Post('noc/rooms')
+  createNocRoom(@Body() body: { name: string; hostName: string }) {
+    return this.gameService.createNocRoom(body?.name, body?.hostName);
+  }
+
+  @Post('noc/rooms/:roomCode/join')
+  joinNocRoom(
+    @Param('roomCode') roomCode: string,
+    @Body() body: { playerName: string },
+  ) {
+    return this.gameService.joinNocRoom(roomCode, body?.playerName);
+  }
+
+  @Get('noc/rooms/:roomCode')
+  getNocRoom(@Param('roomCode') roomCode: string) {
+    return this.gameService.getNocRoom(roomCode);
+  }
+
+  @Post('noc/rooms/:roomCode/start')
+  startNocRoom(
+    @Param('roomCode') roomCode: string,
+    @Body() body: { playerId: string },
+  ) {
+    return this.gameService.startNocRoom(roomCode, body?.playerId);
+  }
+
+  @Get('noc/rooms/:roomCode/view/:playerId')
+  getNocPlayerView(
+    @Param('roomCode') roomCode: string,
+    @Param('playerId') playerId: string,
+  ) {
+    return this.gameService.getNocPlayerView(roomCode, playerId);
+  }
+
+  @Post('noc/rooms/:roomCode/action')
+  submitNocAction(
+    @Param('roomCode') roomCode: string,
+    @Body()
+    body: {
+      playerId: string;
+      selectedAction?: string;
+      sequence?: string[];
+    },
+  ) {
+    return this.gameService.submitNocAction(roomCode, body?.playerId, {
+      selectedAction: body?.selectedAction,
+      sequence: body?.sequence,
+    });
+  }
 }
