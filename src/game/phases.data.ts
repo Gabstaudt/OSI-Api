@@ -6,7 +6,7 @@ export const phases: PhaseRecord[] = [
     name: 'Fisica',
     enigmaType: 'text',
     instruction: 'Decifre o codigo Morse: . --- -',
-    correctAnswer: 'sot',
+    correctAnswer: 'eot',
     hint: 'S=... O=--- T=-',
     explanation: 'Camada fisica transmite bits no meio fisico.',
     wrongFeedback: 'Sem meio fisico correto, nao ha transmissao.',
