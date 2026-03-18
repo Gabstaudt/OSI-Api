@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  waiting
+  running
+  finished
+}
+
+enum CooperRole {
+  operator
+  analyst
+}
+
+model GameSession {
+  id              String              @id
+  playerName      String?
+  startedAt       DateTime
+  xp              Int                 @default(0)
+  correctAttempts Int                 @default(0)
+  wrongAttempts   Int                 @default(0)
+  layerStats      Json
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  answers         GameSessionAnswer[]
+}
+
+model GameSessionAnswer {
+  id         String      @id @default(cuid())
+  sessionId  String
+  layer      Int
+  answer     Json
+  correct    Boolean
+  answeredAt DateTime
+  attempt    Int
+  createdAt  DateTime    @default(now())
+  session    GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model CompetitionRoom {
+  code         String              @id
+  name         String
+  status       RoomStatus          @default(waiting)
+  createdAt    DateTime            @default(now())
+  startedAt    DateTime?
+  currentLayer Int                 @default(1)
+  hostPlayerId String
+  players      CompetitionPlayer[]
+}
+
+model CompetitionPlayer {
+  id         String          @id
+  roomCode   String
+  name       String
+  xp         Int             @default(0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  stats      Json
+  answers    Json
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  room       CompetitionRoom @relation(fields: [roomCode], references: [code], onDelete: Cascade)
+
+  @@index([roomCode])
+}
+
+model NocRoom {
+  code                 String      @id
+  name                 String
+  status               RoomStatus  @default(waiting)
+  createdAt            DateTime    @default(now())
+  hostPlayerId         String
+  currentScenarioIndex Int         @default(0)
+  events               Json
+  players              NocPlayer[]
+}
+
+model NocPlayer {
+  id           String   @id
+  roomCode     String
+  name         String
+  roles        Json
+  points       Int      @default(0)
+  wrongActions Int      @default(0)
+  orderIndex   Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  room         NocRoom  @relation(fields: [roomCode], references: [code], onDelete: Cascade)
+
+  @@index([roomCode])
+}
+
+model CooperRoom {
+  code                    String         @id
+  name                    String
+  status                  RoomStatus     @default(waiting)
+  createdAt               DateTime       @default(now())
+  startedAt               DateTime?
+  currentMissionStartedAt DateTime?
+  hostPlayerId            String
+  currentMissionIndex     Int            @default(0)
+  currentStepIndex        Int            @default(0)
+  events                  Json
+  players                 CooperPlayer[]
+}
+
+model CooperPlayer {
+  id           String      @id
+  roomCode     String
+  name         String
+  role         CooperRole
+  points       Int         @default(0)
+  wrongActions Int         @default(0)
+  orderIndex   Int
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  room         CooperRoom  @relation(fields: [roomCode], references: [code], onDelete: Cascade)
+
+  @@index([roomCode])
+}
