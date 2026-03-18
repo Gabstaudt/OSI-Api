@@ -54,6 +54,41 @@ interface CooperMission {
   steps: CooperMissionStep[];
 }
 
+const finalMission = {
+  title: 'Investigacao de incidente completo',
+  symptom: 'Usuario nao consegue acessar o portal por URL.',
+  objective: 'Descobrir a causa raiz e a camada afetada.',
+  options: [
+    'Falha de DNS',
+    'Falha de handshake TCP',
+    'Erro de rota IP',
+    'Bloqueio de firewall',
+  ],
+  correctIndex: 0,
+  commandOutputs: {
+    ping: [
+      '> ping 10.10.20.8',
+      'Reply from 10.10.20.8: bytes=32 time=7ms TTL=60',
+      'Reply from 10.10.20.8: bytes=32 time=8ms TTL=60',
+      'Status: conectividade IP OK',
+    ].join('\n'),
+    traceroute: [
+      '> traceroute 10.10.20.8',
+      '1 10.10.1.1  2ms',
+      '2 10.10.5.2  5ms',
+      '3 10.10.20.8 7ms',
+      'Status: rota completa',
+    ].join('\n'),
+    nslookup: [
+      '> nslookup portal.empresa.local',
+      'Server: dns1.local',
+      'Address: 10.10.1.53',
+      '*** dns1.local nao encontrou portal.empresa.local: NXDOMAIN',
+      'Status: falha de resolucao de nome',
+    ].join('\n'),
+  },
+};
+
 const starsFromAttempts = (attempts: number) => {
   if (attempts <= 1) return 3;
   if (attempts <= 3) return 2;
@@ -422,6 +457,26 @@ export class GameService {
         : `Incorreto. ${phase.wrongFeedback}`,
       hint: correct ? undefined : phase.hint,
       explanation: phase.explanation,
+    };
+  }
+
+  getFinalMission() {
+    return {
+      title: finalMission.title,
+      symptom: finalMission.symptom,
+      objective: finalMission.objective,
+      options: finalMission.options,
+      commandOutputs: finalMission.commandOutputs,
+    };
+  }
+
+  validateFinalMission(selectedIndex: number) {
+    const correct = Number(selectedIndex) === finalMission.correctIndex;
+    return {
+      correct,
+      feedback: correct
+        ? 'Correto. O incidente esta na camada de Aplicacao: DNS ausente.'
+        : 'Incorreto. Use os testes: ping/traceroute OK e nslookup com NXDOMAIN.',
     };
   }
 

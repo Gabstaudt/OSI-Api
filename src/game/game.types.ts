@@ -3,13 +3,22 @@ export type EnigmaType = 'text' | 'multiple-choice' | 'drag-order';
 export interface PhaseRecord {
   layer: number;
   name: string;
+  icon: string;
+  badgeColor: string;
+  protocols: string;
+  narrative: string;
   enigmaType: EnigmaType;
+  enigmaDisplay?: string;
   instruction: string;
   options?: string[];
   correctAnswer: string | number | string[];
   hint: string;
   explanation: string;
   wrongFeedback: string;
+  networkMessage: string;
+  dynamicFlow?: string[];
+  referenceImage?: string;
+  referenceImageAlt?: string;
 }
 
 export interface SessionLayerStat {

@@ -20,6 +20,16 @@ export class GameController {
     return this.gameService.validateLayerAnswer(Number(body.layer), body.answer);
   }
 
+  @Get('final-mission')
+  getFinalMission() {
+    return this.gameService.getFinalMission();
+  }
+
+  @Post('final-mission/validate')
+  validateFinalMission(@Body() body: { selectedIndex: number }) {
+    return this.gameService.validateFinalMission(Number(body?.selectedIndex));
+  }
+
   @Post('sessions')
   startSession(@Body() body: { playerName?: string }) {
     return this.gameService.startSession(body?.playerName);
