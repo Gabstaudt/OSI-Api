@@ -18,6 +18,22 @@ enum CooperRole {
   analyst
 }
 
+enum UserRole {
+  student
+  teacher
+}
+
+enum QuizQuestionType {
+  text
+  multiple_choice
+  drag_order
+}
+
+enum QuizMode {
+  individual
+  competitive
+}
+
 model GameSession {
   id              String              @id
   playerName      String?
@@ -123,6 +139,98 @@ model CooperPlayer {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   room         CooperRoom  @relation(fields: [roomCode], references: [code], onDelete: Cascade)
+
+  @@index([roomCode])
+}
+
+model User {
+  id             String         @id @default(cuid())
+  name           String
+  email          String         @unique
+  passwordHash   String
+  role           UserRole
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sessions       AuthSession[]
+  quizzes        Quiz[]
+  hostedQuizRooms QuizRoom[]    @relation("HostedQuizRooms")
+}
+
+model AuthSession {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  userId     String
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Quiz {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  isPublished Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  teacherId   String
+  teacher     User           @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  questions   QuizQuestion[]
+  rooms       QuizRoom[]
+
+  @@index([teacherId])
+}
+
+model QuizQuestion {
+  id               String           @id @default(cuid())
+  quizId           String
+  order            Int
+  title            String
+  osiLayer         Int
+  type             QuizQuestionType
+  narrative        String
+  instruction      String
+  options          Json?
+  correctAnswer    Json
+  hint             String
+  mentorTitle      String?
+  mentorContent    String?
+  explanation      String
+  wrongFeedback    String
+  referenceImage   String?
+  referenceImageAlt String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  quiz             Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, order])
+}
+
+model QuizRoom {
+  code         String              @id
+  name         String
+  mode         QuizMode
+  status       RoomStatus          @default(waiting)
+  createdAt    DateTime            @default(now())
+  startedAt    DateTime?
+  hostUserId   String
+  quizId       String
+  hostUser     User                @relation("HostedQuizRooms", fields: [hostUserId], references: [id], onDelete: Cascade)
+  quiz         Quiz                @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  participants QuizRoomParticipant[]
+
+  @@index([quizId])
+  @@index([hostUserId])
+}
+
+model QuizRoomParticipant {
+  id         String   @id @default(cuid())
+  roomCode   String
+  name       String
+  userId     String?
+  joinedAt   DateTime @default(now())
+  room       QuizRoom @relation(fields: [roomCode], references: [code], onDelete: Cascade)
 
   @@index([roomCode])
 }
