@@ -429,6 +429,126 @@ const cooperMissions: CooperMission[] = [
       },
     ],
   },
+  {
+    id: 'inc-11-session',
+    title: 'Incidente 11 - Sessao encerrando abruptamente',
+    problem: 'Usuarios autenticam, mas a sessao do sistema cai logo apos uma reconexao curta.',
+    affectedLayer: 'Sessao',
+    eventPool: ['Session timeout', 'Checkpoint missing', 'Context lost'],
+    steps: [
+      {
+        id: 'inspect-session-state',
+        title: 'Etapa 1 - Diagnosticar',
+        operatorLogs: ['Status: TCP established', 'Aplicacao: usuario autenticado', 'Sessao: encerrada sem checkpoint'],
+        manualSections: [
+          'Quando transporte esta funcional, mas o contexto da conversa se perde, investigue a camada de Sessao.',
+          'Checkpoints e retomadas evitam reinicio completo do dialogo.',
+        ],
+      },
+      {
+        id: 'restart-session',
+        title: 'Etapa 2 - Corrigir',
+        operatorLogs: ['Acoes: Restart session / Reset TCP / Restart DNS'],
+        manualSections: ['A acao correta e restaurar a sessao e seu contexto, nao trocar DNS ou rota.'],
+      },
+    ],
+  },
+  {
+    id: 'inc-12-fiber',
+    title: 'Incidente 12 - Backbone para longa distancia',
+    problem: 'Dois predios perderam conectividade apos tentarem usar cabeamento inadequado para 1 km.',
+    affectedLayer: 'Fisica',
+    eventPool: ['Signal attenuation', 'Distance limit exceeded', 'Optical link recommended'],
+    steps: [
+      {
+        id: 'inspect-link-distance',
+        title: 'Etapa 1 - Diagnosticar',
+        operatorLogs: ['Distancia entre dispositivos: 1 km', 'Sinal: degradado no meio do enlace', 'Meio atual: UTP'],
+        manualSections: [
+          'Quando a distancia cresce e o sinal degrada, revise a escolha do meio fisico.',
+          'Fibra optica e a melhor opcao para enlaces longos e com interferencia.',
+        ],
+      },
+      {
+        id: 'select-fiber-link',
+        title: 'Etapa 2 - Corrigir',
+        operatorLogs: ['Acoes: UTP / Fibra optica / Coaxial'],
+        manualSections: ['Para 1 km, selecione Fibra optica.'],
+      },
+    ],
+  },
+  {
+    id: 'inc-13-arp',
+    title: 'Incidente 13 - Tabela ARP inconsistente',
+    problem: 'Hosts da mesma LAN nao se encontram, mesmo com IPs corretos e sinal ativo.',
+    affectedLayer: 'Enlace',
+    eventPool: ['ARP mismatch', 'Stale cache', 'LAN delivery failure'],
+    steps: [
+      {
+        id: 'inspect-arp-table',
+        title: 'Etapa 1 - Diagnosticar',
+        operatorLogs: ['ARP: 10.0.0.20 -> 00:00:00:00:00:00', 'Ping local falhando', 'Switch sem erro fisico'],
+        manualSections: [
+          'Se a entrega local falha com IP correto, verifique ARP e enderecamento MAC.',
+          'Entradas ARP invalidas impedem comunicacao na mesma rede local.',
+        ],
+      },
+      {
+        id: 'clear-arp-cache',
+        title: 'Etapa 2 - Corrigir',
+        operatorLogs: ['Acoes: Clear ARP cache / Restart DNS / Increase TTL'],
+        manualSections: ['Limpar a tabela ARP permite reaprender o MAC correto do destino.'],
+      },
+    ],
+  },
+  {
+    id: 'inc-14-dns-config',
+    title: 'Incidente 14 - DNS configurado incorretamente',
+    problem: 'O servidor DNS esta online, mas os clientes apontam para o resolvedor errado.',
+    affectedLayer: 'Aplicacao',
+    eventPool: ['Wrong resolver', 'Name lookup timeout', 'Misconfigured DNS'],
+    steps: [
+      {
+        id: 'inspect-dns-config',
+        title: 'Etapa 1 - Diagnosticar',
+        operatorLogs: ['Cliente DNS: 8.8.8.8', 'Resolver interno esperado: 10.10.0.53', 'portal.empresa.local nao resolve'],
+        manualSections: [
+          'Se o DNS esta online, mas o nome interno nao resolve, verifique se o cliente aponta para o resolvedor certo.',
+          'Dominios internos normalmente dependem do DNS corporativo.',
+        ],
+      },
+      {
+        id: 'configure-internal-dns',
+        title: 'Etapa 2 - Corrigir',
+        operatorLogs: ['Acoes: 10.10.0.53 / 8.8.8.8 / 127.0.0.1'],
+        manualSections: ['Configure o cliente para usar 10.10.0.53.'],
+      },
+    ],
+  },
+  {
+    id: 'inc-15-udp',
+    title: 'Incidente 15 - Protocolo inadequado para streaming',
+    problem: 'Uma transmissao ao vivo esta travando porque o servico foi configurado com o protocolo errado.',
+    affectedLayer: 'Transporte',
+    eventPool: ['High latency', 'Retransmission overhead', 'Streaming degraded'],
+    steps: [
+      {
+        id: 'inspect-stream-profile',
+        title: 'Etapa 1 - Diagnosticar',
+        operatorLogs: ['Servico: streaming ao vivo', 'Sintoma: atraso crescente', 'Protocolo atual: TCP'],
+        manualSections: [
+          'Streaming em tempo real prioriza baixa latencia, nao confiabilidade maxima.',
+          'UDP costuma ser mais adequado quando pequenas perdas sao aceitaveis.',
+        ],
+      },
+      {
+        id: 'switch-to-udp',
+        title: 'Etapa 2 - Corrigir',
+        operatorLogs: ['Acoes: TCP / UDP / ICMP'],
+        manualSections: ['Selecione UDP para reduzir o impacto de retransmissoes no tempo real.'],
+      },
+    ],
+  },
 ];
 
 @Injectable()
@@ -1271,6 +1391,36 @@ export class GameService {
     }
     if (stepId === 'reduce-traffic') {
       return payload.type === 'service-action' && payload.routePath === 'Reduce traffic';
+    }
+    if (stepId === 'inspect-session-state') {
+      return payload.type === 'inspect';
+    }
+    if (stepId === 'restart-session') {
+      return payload.type === 'service-action' && payload.routePath === 'Restart session';
+    }
+    if (stepId === 'inspect-link-distance') {
+      return payload.type === 'inspect';
+    }
+    if (stepId === 'select-fiber-link') {
+      return payload.type === 'service-action' && payload.routePath === 'Fibra optica';
+    }
+    if (stepId === 'inspect-arp-table') {
+      return payload.type === 'inspect';
+    }
+    if (stepId === 'clear-arp-cache') {
+      return payload.type === 'service-action' && payload.routePath === 'Clear ARP cache';
+    }
+    if (stepId === 'inspect-dns-config') {
+      return payload.type === 'inspect';
+    }
+    if (stepId === 'configure-internal-dns') {
+      return payload.type === 'service-action' && payload.routePath === '10.10.0.53';
+    }
+    if (stepId === 'inspect-stream-profile') {
+      return payload.type === 'inspect';
+    }
+    if (stepId === 'switch-to-udp') {
+      return payload.type === 'service-action' && payload.routePath === 'UDP';
     }
 
     if (missionId === 'cooper-cable') {
