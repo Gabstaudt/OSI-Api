@@ -2,6 +2,7 @@ export type EnigmaType = 'text' | 'multiple-choice' | 'drag-order';
 
 export interface PhaseRecord {
   layer: number;
+  osiLayer: number;
   name: string;
   icon: string;
   badgeColor: string;
